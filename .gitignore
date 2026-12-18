@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.conda/
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+*api*key*.txt
+
+# Jupyter
+.ipynb_checkpoints/
+*-checkpoint.*
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
