@@ -18,7 +18,8 @@ env/
 !.env.example
 *api*key*.txt
 
-# Jupyter & tests
+# Training logs & caches
+catboost_info/
 .ipynb_checkpoints/
 *-checkpoint.*
 .pytest_cache/
