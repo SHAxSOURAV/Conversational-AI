@@ -18,9 +18,10 @@ env/
 !.env.example
 *api*key*.txt
 
-# Jupyter
+# Jupyter & tests
 .ipynb_checkpoints/
 *-checkpoint.*
+.pytest_cache/
 
 # IDE & OS
 .vscode/

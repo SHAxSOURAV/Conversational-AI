@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindConnect AI — Well-being Assessment & Support Chat</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div id="main-container" class="bg-white rounded-lg shadow-xl p-6 w-full max-w-6xl flex flex-col lg:flex-row space-y-6 lg:space-y-0 lg:space-x-6">
+
+        <div id="assessment-form-container" class="lg:w-3/5 flex-shrink-0 p-6 rounded-lg bg-blue-50">
+            <h2 class="text-2xl font-bold text-indigo-700 mb-3 text-center">Your Well-being Assessment</h2>
+            <p class="text-xs text-yellow-800 bg-yellow-100 border border-yellow-300 rounded-md p-2 mb-5 text-center">
+                <strong>Disclaimer:</strong> This tool is for educational demonstration only and is <strong>not</strong> a medical diagnosis. If you are in distress or thinking about self-harm, please reach out to a trusted person or local crisis helpline immediately.
+            </p>
+            <form id="symptom-form">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">1. Recent mood swings?</label>
+                        <div class="flex items-center space-x-4">
+                            <label class="inline-flex items-center"><input type="radio" class="form-radio text-indigo-600" name="mood_swing" value="Yes" required><span class="ml-2">Yes</span></label>
+                            <label class="inline-flex items-center"><input type="radio" class="form-radio text-indigo-600" name="mood_swing" value="No" checked required><span class="ml-2">No</span></label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">2. Struggle respecting authority?</label>
+                        <div class="flex items-center space-x-4">
+                            <label class="inline-flex items-center"><input type="radio" class="form-radio text-indigo-600" name="authority_respect" value="Yes" required><span class="ml-2">Yes</span></label>
+                            <label class="inline-flex items-center"><input type="radio" class="form-radio text-indigo-600" name="authority_respect" value="No" checked required><span class="ml-2">No</span></label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-gray-700 text-sm font-semibold mb-2">3. Had suicidal thoughts?</label>
+                        <div class="flex items-center space-x-4">
+                            <label class="inline-flex items-center"><input type="radio" class="form-radio text-indigo-600" name="suicidal_thoughts" value="Yes" required><span class="ml-2">Yes</span></label>
+                            <label class="inline-flex items-center"><input type="radio" class="form-radio text-indigo-600" name="suicidal_thoughts" value="No" checked required><span class="ml-2">No</span></label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="sadness" class="block text-gray-700 text-sm font-semibold mb-1">4. How often do you feel sadness?</label>
+                        <select id="sadness" name="sadness" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                            <option value="Seldom">Seldom</option>
+                            <option value="Sometimes" selected>Sometimes</option>
+                            <option value="Usually">Usually</option>
+                            <option value="Most-Often">Most-Often</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="exhausted" class="block text-gray-700 text-sm font-semibold mb-1">5. How often do you feel exhausted?</label>
+                        <select id="exhausted" name="exhausted" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                            <option value="Seldom" selected>Seldom</option>
+                            <option value="Sometimes">Sometimes</option>
+                            <option value="Usually">Usually</option>
+                            <option value="Most-Often">Most-Often</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="euphoric" class="block text-gray-700 text-sm font-semibold mb-1">6. How often do you feel euphoric?</label>
+                        <select id="euphoric" name="euphoric" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                            <option value="Seldom">Seldom</option>
+                            <option value="Sometimes" selected>Sometimes</option>
+                            <option value="Usually">Usually</option>
+                            <option value="Most-Often">Most-Often</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="sleep_disorder" class="block text-gray-700 text-sm font-semibold mb-1">7. Experience sleep disorders?</label>
+                        <select id="sleep_disorder" name="sleep_disorder" class="block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                            <option value="Seldom" selected>Seldom</option>
+                            <option value="Sometimes">Sometimes</option>
+                            <option value="Usually">Usually</option>
+                            <option value="Most-Often">Most-Often</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="optimism" class="block text-gray-700 text-sm font-semibold mb-1">
+                            8. Optimism (1–10): <span id="optimism-value" class="font-medium text-indigo-700">5</span>
+                        </label>
+                        <input type="range" id="optimism" name="optimism" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label for="sexual_activity" class="block text-gray-700 text-sm font-semibold mb-1">
+                            9. Sexual activity (1–10): <span id="sexual-activity-value" class="font-medium text-indigo-700">5</span>
+                        </label>
+                        <input type="range" id="sexual_activity" name="sexual_activity" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label for="concentration" class="block text-gray-700 text-sm font-semibold mb-1">
+                            10. Concentration (1–10): <span id="concentration-value" class="font-medium text-indigo-700">5</span>
+                        </label>
+                        <input type="range" id="concentration" name="concentration" min="1" max="10" value="5" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="inline-flex items-center text-xs text-gray-700">
+                        <input type="checkbox" id="share-context-checkbox" checked class="mr-2">
+                        Share my screening result with MindConnect AI for personalized support chat
+                    </label>
+                </div>
+
+                <div class="flex justify-between items-center mt-5">
+                    <button type="submit" class="bg-indigo-600 text-white py-2 px-6 rounded-lg hover:bg-indigo-700 focus:outline-none">
+                        Get Prediction
+                    </button>
+                    <button type="button" id="skip-form-button" class="text-gray-600 hover:text-gray-800 focus:outline-none">
+                        Skip to Chat &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div id="chat-container" class="lg:w-2/5 flex flex-col bg-gray-50 rounded-lg shadow-inner p-4 relative">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <button id="back-to-assessment-button" class="hidden bg-indigo-500 text-white text-sm py-1.5 px-3 rounded-lg hover:bg-indigo-600">
+                    &larr; Assessment
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="download-summary-button" class="hidden text-xs bg-white border border-gray-300 text-gray-700 py-1.5 px-3 rounded-lg hover:bg-gray-100">
+                        Download Summary
+                    </button>
+                    <button id="clear-chat-button" class="text-xs bg-white border border-gray-300 text-gray-700 py-1.5 px-3 rounded-lg hover:bg-gray-100">
+                        Clear Chat
+                    </button>
+                </div>
+            </div>
+
+            <div id="chat-status-banner" class="hidden text-xs bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-md p-2 mb-2"></div>
+
+            <div id="probability-panel" class="hidden bg-white border border-gray-200 rounded-lg p-3 mb-3">
+                <div class="text-xs font-semibold text-gray-700 mb-2">Class Probability Breakdown</div>
+                <div id="probability-bars" class="space-y-2"></div>
+            </div>
+
+            <div id="chat-history" class="flex-grow overflow-y-auto pr-2 mb-4 space-y-3 h-[35vh] min-h-[35vh]"></div>
+
+            <div id="loading-indicator" class="hidden text-center text-gray-500 mb-2 text-sm">
+                Thinking...
+            </div>
+
+            <div id="prediction-result" class="hidden p-3 rounded-lg text-center text-sm font-medium mb-3"></div>
+
+            <div class="flex items-center border-t border-gray-200 pt-3">
+                <input
+                    type="text"
+                    id="user-input"
+                    maxlength="2000"
+                    class="flex-grow p-3 border border-gray-300 rounded-lg focus:outline-none mr-2"
+                    placeholder="Type your message..."
+                    disabled
+                >
+                <button
+                    id="send-button"
+                    class="bg-indigo-600 text-white p-3 rounded-full hover:bg-indigo-700"
+                    disabled
+                    aria-label="Send message"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

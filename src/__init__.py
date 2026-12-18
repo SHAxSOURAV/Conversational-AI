@@ -1,0 +1,1 @@
+"""MindConnect AI backend package."""

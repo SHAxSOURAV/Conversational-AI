@@ -1,0 +1,62 @@
+{
+  "model_type": "CatBoostClassifier",
+  "trained_at": "2026-12-18T17:14:59.872480+00:00",
+  "dataset_rows": 120,
+  "train_rows": 90,
+  "test_rows": 30,
+  "feature_order": [
+    "mood_swing",
+    "sexual_activity",
+    "optimism",
+    "sadness",
+    "exhausted",
+    "authority_respect",
+    "euphoric",
+    "suicidal_thoughts",
+    "sleep_disorder",
+    "concentration"
+  ],
+  "class_names": [
+    "Normal",
+    "Bipolar Type-1",
+    "Bipolar Type-2",
+    "Depression"
+  ],
+  "cv_5fold": {
+    "accuracy_mean": 0.9,
+    "accuracy_std": 0.0425,
+    "f1_macro_mean": 0.8993
+  },
+  "test": {
+    "accuracy": 0.9667,
+    "precision_macro": 0.9688,
+    "recall_macro": 0.9643,
+    "f1_macro": 0.9641,
+    "confusion_matrix": [
+      [
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        8,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        8
+      ]
+    ]
+  }
+}

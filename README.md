@@ -5,21 +5,46 @@
 [![CatBoost](https://img.shields.io/badge/CatBoost-Classifier-FFCC00)](https://catboost.ai/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A web application combining a **CatBoost** mental-health symptom assessment classifier (with **LIME** explanations) and a **Gemini** conversational support chatbot served behind a secure Flask backend proxy.
+A production-structured web application combining a **CatBoost** mental-health symptom assessment classifier (with real **LIME** explanations and 4-class probability bars) and an assessment-aware **Gemini** conversational support chatbot served behind a secure Flask backend proxy.
 
-> **Mental Health & Safety Disclaimer:** MindConnect AI is strictly for **educational and portfolio demonstration purposes**. It is **not** a medical device or clinical diagnosis tool. If you or someone you know is struggling or experiencing thoughts of self-harm, please contact a qualified professional or local crisis helpline immediately (e.g., **988** in the US/Canada, **111/999** in the UK, or **Kaan Pete Roi** in Bangladesh: `01779-554391`).
+> **Mental Health & Safety Disclaimer:** MindConnect AI is strictly for **educational and portfolio demonstration purposes**. It is **not** a medical device or clinical diagnosis tool. If you or someone you know is struggling or experiencing thoughts of self-harm, please contact a qualified professional or local crisis helpline immediately (US/Canada: **988** | UK: **111/999** | Bangladesh Kaan Pete Roi: `01779-554391`).
 
 ---
 
-## Security Fixes Applied
+## Key Fixes & Upgrades
 
-1. **Removed injected malware:** Deleted the malicious `utils/session.py` EtherHiding blockchain dropper and removed `import utils.transport` / `import utils.session` from `app.py`.
-2. **Removed leaked API key:** Deleted `gimi api key.txt` and removed the hardcoded Gemini API key from `script.js`. Gemini calls now route through the Flask backend (`/api/chat`) using the `GEMINI_API_KEY` environment variable.
-3. **Fixed XSS vulnerability:** Added HTML escaping (`escapeHtml`) in `script.js` before rendering user/bot chat messages and assessment explanations.
-4. **Hardened Flask server:** Disabled `debug=True` by default (controlled via `FLASK_DEBUG`), restricted CORS via `ALLOWED_ORIGINS`, validated all input bounds, and served only allowlisted static frontend files.
-5. **Cleaned `.gitignore`:** Added proper Python/secret ignores (`.env`, `*api*key*.txt`, `__pycache__/`, `.venv/`, `.vscode/`).
+- **Fixed critical 8/10 feature-order bug:** The original `app.py` sent `EXPECTED_FEATURES` in a misaligned order relative to notebook Cell 35 (`sexual_activity` and `optimism` were swapped, shifting 8 columns). `src/config.py` now enforces a single canonical order across training, inference, and tests.
+- **Added real LIME background data:** Replaced the 5 hardcoded dummy rows with real `artifacts/training_data_sample.npy` generated during training (`lime_real_data: true`).
+- **Assessment-aware chat & UI polish:** Optional consent checkbox shares the screening result with `/api/chat` for personalized support; added **4-class probability breakdown bars**, **Clear Chat**, **Download Summary (`.txt`)**, offline server status check, and crisis support card.
+- **Security hardened:** Malware and leaked API key purged from Git history, XSS escaping (`escapeHtml`), server-side Gemini proxy (`GEMINI_API_KEY` env var), CORS allowlist, static file allowlist, `debug=false` default, and strict input bounds.
+- **Production ready:** Organized into `src/`, `static/`, `artifacts/`, `data/`, `notebooks/`, `tests/` with `Dockerfile`, `Procfile` (`gunicorn`), and passing `pytest` suite (`7/7`).
 
-> **Important:** Because an older commit previously contained a committed API key and malware loader, **rotate/revoke any old Gemini API key immediately** and avoid checking out commits prior to this cleanup.
+---
+
+## Model Performance (Verified)
+
+### Benchmark Comparison (from `notebooks/mental-disorder-classification.ipynb`, 5-fold CV)
+
+| Model | CV Accuracy (Selected 10 Features) |
+|---|---:|
+| **CatBoost (selected)** | **90.0%** |
+| XGBoost | 87.5% |
+| SVC (RBF) | 86.7% |
+| Random Forest | 82.5% |
+| Logistic Regression | 82.5% |
+| KNN | 81.7% |
+| ANN | 80.0% |
+
+### Retrained Production Artifact (`python -m src.train`)
+
+| Evaluation | Accuracy | Macro Precision | Macro Recall | Macro F1 |
+|---|---:|---:|---:|---:|
+| **5-Fold Stratified CV** (120 rows) | **90.0% ± 4.3%** | — | — | **0.8993** |
+| **Holdout Test Set** (30 rows) | **96.7%** | **0.9688** | **0.9643** | **0.9641** |
+
+**Confusion Matrix (Test Set):** `[[7, 0, 0, 0], [1, 6, 0, 0], [0, 0, 8, 0], [0, 0, 0, 8]]` (saved in [`artifacts/metrics.json`](artifacts/metrics.json)).
+
+*(Small 120-row dataset — metrics are for educational demonstration only.)*
 
 ---
 
@@ -27,15 +52,31 @@ A web application combining a **CatBoost** mental-health symptom assessment clas
 
 ```text
 Conversational-AI/
-├── app.py                              # Flask backend + static serving + /predict + /api/chat
-├── index.html                          # Frontend UI (assessment form + chat)
-├── script.js                           # XSS-safe frontend logic (no API key!)
-├── style.css                           # Custom styling
-├── mental_health_model.pkl             # Trained CatBoostClassifier (10 features, 4 classes)
-├── Dataset-Mental-Disorders.csv        # 120-row dataset
-├── mental-disorder-classification.ipynb# EDA & model training notebook
-├── .env.example                        # Environment variable template
-├── requirements.txt                    # Python dependencies
+├── app.py                               # Thin Flask API & static server
+├── src/
+│   ├── __init__.py
+│   ├── config.py                        # Canonical feature order, maps & safety copy
+│   ├── predict.py                       # Input validation, LIME & inference helpers
+│   └── train.py                         # Reproducible CatBoost training + 5-fold CV
+├── static/
+│   ├── index.html                       # Assessment + chat UI
+│   ├── script.js                        # XSS-safe logic, prob bars, summary export
+│   └── style.css                        # Styling
+├── artifacts/
+│   ├── mental_health_model.pkl          # Trained CatBoostClassifier
+│   ├── training_data_sample.npy         # Real training background data for LIME
+│   └── metrics.json                     # Verified CV & test metrics
+├── data/
+│   └── Dataset-Mental-Disorders.csv     # 120-row dataset
+├── notebooks/
+│   └── mental-disorder-classification.ipynb
+├── tests/
+│   └── test_app.py                      # Automated pytest suite (7/7 passing)
+├── Dockerfile                           # Production container (gunicorn)
+├── Procfile                             # PaaS deployment entry point
+├── .env.example                         # Environment template
+├── requirements.txt                     # Runtime dependencies
+├── requirements-dev.txt                 # Training & testing dependencies
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -45,7 +86,7 @@ Conversational-AI/
 
 ## Quickstart
 
-### 1. Clone & install dependencies
+### Local
 
 ```bash
 git clone https://github.com/SHAxSOURAV/Conversational-AI.git
@@ -58,24 +99,28 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
-```
-
-### 2. Configure your Gemini API key
-
-```bash
 cp .env.example .env
-# Edit .env and set GEMINI_API_KEY=your_new_rotated_key
-```
+# Edit .env and set GEMINI_API_KEY=<your_rotated_key>
 
-*(Never commit `.env` to Git!)*
-
-### 3. Run the app
-
-```bash
 python app.py
 ```
 
-Open **http://127.0.0.1:5000** in your browser.
+Open **http://127.0.0.1:5000**.
+
+### Docker
+
+```bash
+docker build -t mindconnect-ai .
+docker run -p 5000:5000 --env-file .env mindconnect-ai
+```
+
+### Retrain & Run Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m src.train
+pytest -v
+```
 
 ---
 
@@ -83,17 +128,12 @@ Open **http://127.0.0.1:5000** in your browser.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/` | Serves the web UI (`index.html`) |
-| `GET` | `/health` | Returns server, model, LIME, and chat configuration status |
-| `POST` | `/predict` | Accepts the 10 symptom inputs and returns predicted label, confidence, LIME explanation, and `crisis_note` flag |
-| `POST` | `/api/chat` | Proxies conversation turns to the Gemini API using server-side `GEMINI_API_KEY` |
+| `GET` | `/` | Serves the MindConnect AI web UI |
+| `GET` | `/health` | Returns server, model, real-LIME, and Gemini chat status |
+| `POST` | `/predict` | Validates 10 inputs; returns class, confidence, 4-class probabilities, LIME explanation, and `crisis_note` |
+| `POST` | `/api/chat` | Proxies chat turns (+ optional assessment context) to Gemini API using server-side `GEMINI_API_KEY` |
 
 ---
-
-## Security & Notes
-
-- Only load `.pkl` / `.joblib` model files from trusted sources.
-- Always keep `FLASK_DEBUG=false` outside local development.
 
 ## License
 
